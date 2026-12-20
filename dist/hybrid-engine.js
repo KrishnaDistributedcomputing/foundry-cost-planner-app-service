@@ -1,6 +1,8 @@
 (function (root) {
   'use strict';
 
+  const {parseDiscount} = typeof module !== 'undefined' && module.exports
+    ? require('./calculator.js') : root.FoundryCalculator;
   const MODES = ['hybrid', 'cloud', 'local'];
   const DOMAINS = ['cloud', 'local', 'shared'];
   const PRICE_STATUSES = ['verified', 'custom', 'assumption', 'unpriced'];
@@ -21,6 +23,7 @@
     const result = {
       ok: false, complete: false, errors, missingRates, lines, pricingCoverage,
       effectiveCloudShare: null, cloudModelCost: null, cloudCalls: null,
+      discountPct: null, discountBase: null, discountAmount: null,
       localCalls: null, cloudInputTokens: null, cloudOutputTokens: null,
       cloudSubtotal: null, localSubtotal: null, sharedSubtotal: null,
       knownMonthlySubtotal: null, hardwareAssetValue: null, hardwareUpfront: null, serviceUpfront: null,
@@ -77,6 +80,8 @@
     if (!MODES.includes(plan.mode)) errors.mode = 'Choose hybrid, cloud, or local mode.';
     const cloudShare = plan.mode === 'cloud' ? 100 : plan.mode === 'local' ? 0 : numeric(plan.cloudShare, 'cloudShare', 'Cloud traffic percentage', {max:100});
     const reservePercent = numeric(plan.reservePercent, 'reservePercent', 'Planning reserve percentage', {max:1000});
+    const discountPct = parseDiscount(plan.discountPct);
+    if (discountPct === null) errors.discountPct = 'Enter 0 to 100% with up to two decimal places.';
     const horizonMonths = numeric(plan.horizonMonths, 'horizonMonths', 'Planning horizon in months', {min:1,max:120,integer:true});
     const base = record(plan.baseModel) ? plan.baseModel : null;
     const baseValues = {};
@@ -168,6 +173,8 @@
     result.cloudOutputTokens = baseValues.outputTotal * fraction;
 
     let cloud = result.cloudModelCost, local = 0, shared = 0, serviceUpfront = 0;
+    // Keep list amounts in the ledger and deduct one agreement adjustment before reserve.
+    let discountBase = plan.modelPublished === true ? result.cloudModelCost : 0;
     const missingByDomain = {cloud:false,local:false,shared:false};
     let unknownUpfront = false;
     for (const item of activeLines) {
@@ -207,10 +214,18 @@
         continue;
       }
       if (line.recurrence === 'oneTime') serviceUpfront += cost;
-      else if (line.domain === 'cloud') cloud += cost;
+      else if (line.domain === 'cloud') {
+        cloud += cost;
+        if (pricingStatus === 'verified') discountBase += cost;
+      }
       else if (line.domain === 'local') local += cost;
       else shared += cost;
     }
+
+    result.discountPct = discountPct;
+    result.discountBase = discountBase;
+    result.discountAmount = discountBase * (discountPct / 100);
+    cloud -= result.discountAmount;
 
     let hardwareAssetValue = 0, hardwareUpfront = 0, amortization = 0, power = 0, maintenance = 0;
     if (hardware) {

@@ -15,3 +15,24 @@
 #ai-cost-use-cases a:active,#ai-cost-use-cases summary:active,a[href="#ai-cost-use-cases"]:active,.learn-intro a:active{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.solution-cost-bar span{transition:none}}
 @media print{.workspace-tabs,.solution-inputs,.scenario-file-actions,.reporting-panel,.architecture-stack em{display:none}.tab-panel[hidden]{display:none!important}.solution-layout{display:block}.solution-results-sticky{position:static}.solution-budget{color:#18243b;background:#eef4ff}.solution-budget *{color:#18243b!important}.solution-results .solution-breakdown>h3,.solution-results .solution-breakdown>.cost-lines,.solution-results .solution-breakdown>.tco-note{display:block}.solution-results .solution-metrics{grid-template-columns:repeat(2,1fr)}.method-grid,.rules-grid{grid-template-columns:1fr 1fr}.architecture-board{break-inside:avoid}.site-footer{display:none}}
+
+/* Pricing choices are shared by both calculators. */
+@media (min-width: 1001px) {
+  .reporting-panel { grid-template-columns: 1fr 1fr .9fr 1.25fr; align-items: start; }
+  .reporting-note { align-self: center; }
+}
+.reporting-panel .field { min-width: 0; }
+.reporting-panel .plain-input { width: 100%; }
+.agreement-row {
+  grid-column: 1 / -1; display: grid; align-items: center; gap: 20px;
+  grid-template-columns: minmax(165px, 1fr) minmax(0, 2fr) minmax(0, 1.25fr);
+  border-top: 1px solid #dce5f2; padding-top: 14px;
+}
+.reporting-panel .agreement-row .field-help { font-size: 12px; line-height: 1.55; margin: 0; }
+.agreement-row output { font-size: 13px; font-weight: 650; color: #1648b0; line-height: 1.5; overflow-wrap: anywhere; }
+#solution-discount-row, #model-discount-row { color: #126547; }
+#pricing-settings[hidden], .cost-lines > div[hidden], #model-math-discount[hidden] { display: none; }
+@media (max-width: 760px) {
+  .agreement-row { grid-template-columns: 1fr; gap: 8px; }
+}
+#panel-models .table-wrap { contain: paint; }
