@@ -323,7 +323,7 @@ tests before approving the design.
 
 | Output | Calculation | Business interpretation |
 | --- | --- | --- |
-| Monthly operating cash | Cloud + local + shared recurring costs | Forecast recurring cash before reserve |
+| Monthly operating cash | Cloud after discount + local + shared recurring costs | Forecast recurring cash before reserve |
 | Fully allocated monthly cost | Operating cash + hardware amortization | Recurring cost including equipment allocation, before reserve |
 | Monthly planning budget | Operating cash x (1 + reserve percentage / 100) | Operating budget with a chosen contingency |
 | Upfront cash | New hardware purchases + enabled one-time services | Initial cash required by the scenario |
@@ -437,15 +437,26 @@ Completeness confirms only that selected components are priced.
   Verify the exact meter, deployment, region, model version, quota, and
   eligibility before making a commitment. The calculator's Central US hosting
   location does not change its reference pricing region.
-* Retail prices are not negotiated contract prices. Taxes, discounts, support
-  agreements, unlisted services, and other commercial adjustments require
-  explicit treatment.
-* Solution prices normalize to USD before conversion into the reporting
-  currency. The bundled ECB reference rates or your overrides are planning
-  rates, not a promise of Azure invoice or settlement exchange rates.
-* Changing the Model costs tab's custom-rate currency changes the meaning of
-  the entered rates without converting those numbers. Whole-solution reporting
-  conversion is a separate feature.
+* Choose a **Region** to set the reporting currency for both calculator tabs.
+  Canada Central selects CAD, UK South selects GBP and Central India selects INR.
+  For an unlisted region, select **Other region** and override USD if needed.
+  You can change the **Reporting currency** until the next region selection.
+  The planner converts totals using the bundled ECB rates or your FX overrides.
+  Region selection leaves the reference meters, source currencies and original
+  rates unchanged. Verify local prices separately.
+* Leave **MACC discount (optional)** blank for list prices. Enter a negotiated
+  percentage from 0 to 100 with up to two decimal places. For example, 35 on
+  USD 100 of eligible charges saves USD 35 before the planning reserve.
+  Use this assumption only if your rate covers all the published monthly Azure
+  charges in the estimate. The solution applies it once after routing, caching,
+  service tiers and free allowances. Model costs use the full cloud workload.
+* Custom rates, overrides, other charges, local and shared costs, hardware and
+  one-time purchases are excluded. Check taxes and support separately.
+  Use the source currency selector to identify the currency of a custom quote.
+  Changing it reinterprets the numbers you entered.
+* Scenarios preserve region, reporting currency, rates and discount. Earlier
+  scenarios keep their reporting currency and start with no discount. CSV
+  downloads include the percentage, savings and converted totals.
 * Calculations and scenario inputs are processed in the browser. The app does
   not connect to your Azure account or automatically refresh pricing. Normal
   hosting request logs can still exist. The current deployment is public;
@@ -560,7 +571,7 @@ maintenance, and support still belong in the business case.
 
 ## Run the calculator locally and deploy
 
-Use Node.js 24 LTS. The host has no npm dependencies and needs no build step.
+Use Node.js 24 LTS. The host has no npm dependencies and needs no build step. Run `npm test` to check discounts, currency defaults and budget calculations.
 
 ```powershell
 node .\server.cjs

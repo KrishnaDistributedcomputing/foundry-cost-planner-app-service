@@ -6,6 +6,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "start": "node server.cjs"
+    "start": "node server.cjs",
+    "test": "node --test"
   }
 }
